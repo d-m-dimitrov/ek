@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Emirates Flight Operations Form</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&family=Exo+2:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --ek-red: #d4212b;
+    --ek-gold: #c8933a;
+    --bg-dark: #0a0d12;
+    --bg-panel: #0f1318;
+    --bg-card: #141921;
+    --bg-input: #0d1117;
+    --border: #1e2530;
+    --border-bright: #2a3342;
+    --text-primary: #e8edf5;
+    --text-secondary: #8a9ab0;
+    --text-label: #5a7090;
+    --accent-cyan: #00b4d8;
+    --accent-green: #22c55e;
+    --accent-yellow: #f59e0b;
+    --glow-red: rgba(212, 33, 43, 0.3);
+    --glow-cyan: rgba(0, 180, 216, 0.2);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg-dark);
+    color: var(--text-primary);
+    font-family: 'Exo 2', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,180,216,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,180,216,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(10,13,18,0.95);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border-bright);
+    padding: 14px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .ek-logo {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--ek-red);
+    letter-spacing: 3px;
+    text-shadow: 0 0 20px var(--glow-red);
+  }
+
+  .header-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    border-left: 1px solid var(--border-bright);
+    padding-left: 20px;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .status-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--accent-green);
+    box-shadow: 0 0 8px var(--accent-green);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  .status-text {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--accent-green);
+    letter-spacing: 2px;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 28px 24px 60px;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    margin-top: 32px;
+  }
+  .section-header:first-of-type { margin-top: 0; }
+
+  .section-tag {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--ek-red);
+    background: rgba(212,33,43,0.08);
+    border: 1px solid rgba(212,33,43,0.25);
+    padding: 3px 10px;
+    border-radius: 2px;
+  }
+
+  .section-line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--border-bright), transparent);
+  }
+
+  .grid-row { display: grid; gap: 2px; margin-bottom: 2px; }
+  .grid-9 { grid-template-columns: repeat(9, 1fr); }
+  .grid-8 { grid-template-columns: repeat(8, 1fr); }
+  .grid-7 { grid-template-columns: repeat(7, 1fr); }
+  .grid-6 { grid-template-columns: repeat(6, 1fr); }
+  .grid-5 { grid-template-columns: repeat(5, 1fr); }
+  .grid-4 { grid-template-columns: repeat(4, 1fr); }
+  .grid-3 { grid-template-columns: repeat(3, 1fr); }
+  .grid-2 { grid-template-columns: repeat(2, 1fr); }
+  .grid-main { grid-template-columns: 1fr 160px; gap: 16px; }
+
+  .field {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 8px 10px 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    min-height: 58px;
+  }
+
+  .field:focus-within {
+    border-color: rgba(0,180,216,0.4);
+    box-shadow: 0 0 0 1px rgba(0,180,216,0.1), inset 0 0 20px rgba(0,180,216,0.03);
+  }
+
+  .field.highlight-red {
+    border-color: rgba(212,33,43,0.35);
+    background: rgba(212,33,43,0.05);
+  }
+
+  .field.highlight-yellow {
+    border-color: rgba(245,158,11,0.35);
+    background: rgba(245,158,11,0.05);
+  }
+
+  .field.header-field {
+    background: var(--bg-panel);
+    border-color: var(--border-bright);
+    min-height: auto;
+    padding: 6px 10px;
+    align-items: flex-start;
+  }
+
+  .field-label {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text-label);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.2;
+  }
+
+  .field-label.red { color: var(--ek-red); }
+  .field-label.cyan { color: var(--accent-cyan); }
+  .field-label.yellow { color: var(--accent-yellow); }
+  .field-label.gold { color: var(--ek-gold); }
+
+  .field input, .field select, .field textarea {
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text-primary);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    width: 100%;
+    padding: 0;
+    caret-color: var(--accent-cyan);
+  }
+
+  .field input::placeholder,
+  .field textarea::placeholder {
+    color: var(--border-bright);
+    font-family: 'Share Tech Mono', monospace;
+  }
+
+  .field textarea {
+    resize: none;
+    height: 48px;
+    line-height: 1.5;
+  }
+
+  .field select { appearance: none; cursor: pointer; }
+  .field select option { background: var(--bg-card); color: var(--text-primary); }
+
+  .field-check {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 40px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .toggle-wrap { display: flex; gap: 8px; }
+
+  .toggle-btn {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding: 3px 10px;
+    border-radius: 3px;
+    cursor: pointer;
+    border: 1px solid var(--border-bright);
+    background: transparent;
+    color: var(--text-secondary);
+    transition: all 0.15s;
+  }
+
+  .toggle-btn.yes.active {
+    background: rgba(34,197,94,0.15);
+    border-color: var(--accent-green);
+    color: var(--accent-green);
+    box-shadow: 0 0 8px rgba(34,197,94,0.2);
+  }
+
+  .toggle-btn.no.active {
+    background: rgba(212,33,43,0.15);
+    border-color: var(--ek-red);
+    color: var(--ek-red);
+    box-shadow: 0 0 8px var(--glow-red);
+  }
+
+  .bag-label-cell {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 6px 10px;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    display: flex;
+    align-items: center;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+  }
+
+  .bag-label-cell.red-text { color: var(--ek-red); }
+
+  .actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 32px;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 11px 28px;
+    border-radius: 4px;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+  }
+
+  .btn-ghost {
+    background: transparent;
+    border: 1px solid var(--border-bright);
+    color: var(--text-secondary);
+  }
+
+  .btn-ghost:hover {
+    border-color: var(--text-secondary);
+    color: var(--text-primary);
+  }
+
+  .btn-primary {
+    background: var(--ek-red);
+    color: #fff;
+    box-shadow: 0 4px 20px var(--glow-red);
+  }
+
+  .btn-primary:hover {
+    background: #e5252f;
+    box-shadow: 0 4px 30px rgba(212,33,43,0.5);
+    transform: translateY(-1px);
+  }
+
+  .btn-secondary {
+    background: transparent;
+    border: 1px solid var(--ek-red);
+    color: var(--ek-red);
+  }
+
+  .btn-secondary:hover {
+    background: rgba(212,33,43,0.1);
+  }
+
+  .span-2 { grid-column: span 2; }
+  .span-3 { grid-column: span 3; }
+  .span-4 { grid-column: span 4; }
+  .span-5 { grid-column: span 5; }
+  .span-6 { grid-column: span 6; }
+
+  .cargo-banner {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-bright);
+    border-radius: 4px;
+    padding: 10px 14px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 2px;
+  }
+
+  .cargo-item {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .cargo-item::before {
+    content: '▸';
+    color: var(--ek-red);
+    font-size: 10px;
+  }
+
+  .post-dep-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 2px;
+  }
+
+  .post-dep-table td {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 5px 8px;
+  }
+
+  .post-dep-table td label {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text-label);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .post-dep-table input[type="checkbox"] {
+    accent-color: var(--ek-red);
+    width: 13px;
+    height: 13px;
+    cursor: pointer;
+  }
+
+  .field.tall { min-height: 90px; }
+  .field.tall textarea { height: 80px; }
+
+  @media (max-width: 900px) {
+    .grid-9 { grid-template-columns: repeat(3, 1fr); }
+    .grid-8 { grid-template-columns: repeat(2, 1fr); }
+    .grid-7 { grid-template-columns: repeat(2, 1fr); }
+    .grid-6 { grid-template-columns: repeat(2, 1fr); }
+    .grid-5 { grid-template-columns: repeat(2, 1fr); }
+    .grid-main { grid-template-columns: 1fr; }
+  }
+
+  @media print {
+    body { background: white; color: black; }
+    .header { position: static; }
+    .actions { display: none; }
+  }
+</style>
+</head>
+
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <div class="ek-logo">EMIRATES</div>
+    <div class="header-title">Flight Operations Record</div>
+  </div>
+  <div class="header-right">
+    <div class="status-dot"></div>
+    <div class="status-text">ACTIVE SESSION</div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- SECTION 1 -->
+  <div class="section-header">
+    <span class="section-tag">01 — Flight Identity</span>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="grid-main">
+    <div class="main-panel">
+      <div class="grid-row grid-9">
+        <div class="field header-field"><span class="field-label red">Flight</span><input type="text" placeholder="EK000" id="flight"></div>
+        <div class="field header-field"><span class="field-label red">Date</span><input type="date" id="date"></div>
+        <div class="field header-field"><span class="field-label red">Regn</span><input type="text" placeholder="A6-XXX" id="regn"></div>
+        <div class="field header-field"><span class="field-label red">A/C Type</span><input type="text" placeholder="B77W" id="ac_type"></div>
+        <div class="field header-field"><span class="field-label red">Crew</span><input type="text" placeholder="Count" id="crew"></div>
+        <div class="field header-field"><span class="field-label red">Stand</span><input type="text" placeholder="Stand No." id="stand"></div>
+        <div class="field header-field"><span class="field-label red">Jetty</span><input type="text" placeholder="Gate" id="jetty"></div>
+        <div class="field header-field span-2"><span class="field-label red">TCO / CDC</span><input type="text" placeholder="Name / ID" id="tco_cdc"></div>
+      </div>
+    </div>
+    <div class="side-panel">
+      <div class="field" style="min-height:auto;">
+        <span class="field-label gold">TCO</span>
+        <input type="text" placeholder="Name" id="tco">
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 2 -->
+  <div class="section-header">
+    <span class="section-tag">02 — Arrival</span>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="grid-main">
+    <div>
+      <div class="grid-row grid-8">
+        <div class="field"><span class="field-label">Arr Flight</span><input type="text" placeholder="EK000" id="arr_flight"></div>
+        <div class="field"><span class="field-label">STA</span><input type="time" id="sta"></div>
+        <div class="field"><span class="field-label">ETA</span><input type="time" id="eta"></div>
+        <div class="field"><span class="field-label">ATA</span><input type="time" id="ata"></div>
+        <div class="field"><span class="field-label">Arr Pax</span><input type="number" placeholder="0" id="arr_pax"></div>
+        <div class="field"><span class="field-label">Arr Bags / Weight</span><input type="text" placeholder="0 / 0kg" id="arr_bags"></div>
+        <div class="field"><span class="field-label">Arr Cargo / Mail / Cou</span><input type="text" placeholder="Details" id="arr_cargo"></div>
+        <div class="field"><span class="field-label">Special Pax Handling</span><input type="text" placeholder="WCHR / UM / etc." id="arr_sph"></div>
+      </div>
+
+      <div class="grid-row grid-8">
+        <div class="field"><span class="field-label">Crew Off</span><input type="time" id="crew_off"></div>
+        <div class="field"><span class="field-label">Jetty Attached</span><input type="time" id="jetty_attached"></div>
+        <div class="field"><span class="field-label">PAX Offload Start</span><input type="time" id="pax_offload_start"></div>
+        <div class="field"><span class="field-label">PAX Offload End</span><input type="time" id="pax_offload_end"></div>
+        <div class="field"><span class="field-label">Cleaning Start</span><input type="time" id="cleaning_start"></div>
+        <div class="field"><span class="field-label">Cleaning End</span><input type="time" id="cleaning_end"></div>
+        <div class="field"><span class="field-label">Catering Start</span><input type="time" id="catering_start"></div>
+        <div class="field"><span class="field-label">Catering Finish</span><input type="time" id="catering_finish"></div>
+      </div>
+
+      <div class="cargo-banner">
+        <div class="field" style="background:var(--bg-panel);border-color:var(--border-bright);">
+          <span class="field-label cyan">▸ Arrival Cargo Docs — Dnata Driver Name</span>
+          <input type="text" placeholder="Enter driver name" id="arr_cargo_driver">
+        </div>
+        <div class="field" style="background:var(--bg-panel);border-color:var(--border-bright);">
+          <span class="field-label cyan">▸ Dep Cargo Docs — Placed in Red Bag by</span>
+          <input type="text" placeholder="Enter name" id="dep_cargo_redbag">
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="field" style="min-height:auto;"><span class="field-label gold">EK REP</span><input type="text" placeholder="Name / ID" id="ek_rep"></div>
+      <div class="field" style="min-height:auto;"><span class="field-label gold">EK ASRO</span><input type="text" placeholder="Name / ID" id="ek_asro"></div>
+      <div class="field" style="min-height:auto;"><span class="field-label gold">dnata Gate Supervisor</span><input type="text" placeholder="Name / ID" id="dnata_sup"></div>
+    </div>
+  </div>
+
+  <!-- SECTION 3 -->
+  <div class="section-header">
+    <span class="section-tag">03 — Departure</span>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="grid-main">
+    <div>
+      <div class="grid-row grid-8">
+        <div class="field"><span class="field-label">Dep Flight</span><input type="text" placeholder="EK000" id="dep_flight"></div>
+        <div class="field"><span class="field-label">STD</span><input type="time" id="std"></div>
+        <div class="field"><span class="field-label">ETD</span><input type="time" id="etd"></div>
+        <div class="field"><span class="field-label">ATD</span><input type="time" id="atd"></div>
+        <div class="field"><span class="field-label">Config</span><input type="text" placeholder="F/J/Y" id="config"></div>
+        <div class="field"><span class="field-label">Booked Pax</span><input type="number" placeholder="0" id="booked_pax"></div>
+        <div class="field"><span class="field-label">Final Pax Load</span><input type="number" placeholder="0" id="final_pax"></div>
+        <div class="field"><span class="field-label">Capt Name</span><input type="text" placeholder="Name" id="capt_name"></div>
+      </div>
+
+      <div class="grid-row grid-8">
+        <div class="field"><span class="field-label">Flight Plan No</span><input type="text" placeholder="FP No." id="fp_no"></div>
+        <div class="field"><span class="field-label">Loading Start</span><input type="time" id="loading_start"></div>
+        <div class="field"><span class="field-label">Loading End</span><input type="time" id="loading_end"></div>
+        <div class="field"><span class="field-label">Hold Doors Closed</span><input type="time" id="hold_doors"></div>
+        <div class="field"><span class="field-label">Courier Figures Sent</span><input type="time" id="courier_sent"></div>
+        <div class="field"><span class="field-label">UWS Emailed</span><input type="time" id="uws_emailed"></div>
+        <div class="field"><span class="field-label">LP RCVD</span><input type="time" id="lp_rcvd"></div>
+        <div class="field"><span class="field-label">Special Pax Handling</span><input type="text" placeholder="WCHR / UM / etc." id="dep_sph"></div>
+      </div>
+
+      <div class="grid-row grid-8">
+        <div class="field"><span class="field-label">EZFW</span><input type="text" placeholder="kg" id="ezfw"></div>
+        <div class="field"><span class="field-label">Upper Deck</span><input type="text" placeholder="Count" id="upper_deck"></div>
+        <div class="field"><span class="field-label">Cabin Crew</span><input type="number" placeholder="0" id="cabin_crew"></div>
+        <div class="field"><span class="field-label">Boarding Arranged</span><input type="time" id="boarding_arranged"></div>
+        <div class="field"><span class="field-label">Boarding Start</span><input type="time" id="boarding_start"></div>
+        <div class="field"><span class="field-label">Last Psgr On Board</span><input type="time" id="last_psgr"></div>
+        <div class="field"><span class="field-label">Cabin Doors Closed</span><input type="time" id="cabin_doors"></div>
+        <div class="field"><span class="field-label">Jetty Removed</span><input type="time" id="jetty_removed"></div>
+      </div>
+
+      <div class="grid-row grid-8">
+        <div class="field"><span class="field-label">AZFW</span><input type="text" placeholder="kg" id="azfw"></div>
+        <div class="field"><span class="field-label">Ramp Fuel</span><input type="text" placeholder="kg" id="ramp_fuel"></div>
+        <div class="field"><span class="field-label">SLOT</span><input type="time" id="slot"></div>
+        <div class="field"><span class="field-label">EET</span><input type="text" placeholder="hh:mm" id="eet"></div>
+        <div class="field"><span class="field-label">Delay 1</span><input type="text" placeholder="Code / min" id="delay1"></div>
+        <div class="field"><span class="field-label">Delay 2</span><input type="text" placeholder="Code / min" id="delay2"></div>
+        <div class="field"><span class="field-label">Delay 3</span><input type="text" placeholder="Code / min" id="delay3"></div>
+        <div class="field"><span class="field-label">Delay 4</span><input type="text" placeholder="Code / min" id="delay4"></div>
+      </div>
+
+      <div class="grid-row grid-8">
+        <div class="field"><span class="field-label">TOBT</span><input type="time" id="tobt"></div>
+        <div class="field"><span class="field-label">TSAT</span><input type="time" id="tsat"></div>
+        <div class="field span-2"><span class="field-label">Extra Cleaning</span><input type="text" placeholder="Details / time" id="extra_cleaning"></div>
+        <div class="field"><span class="field-label">Catering Loaded</span><input type="time" id="catering_loaded"></div>
+        <div class="field"><span class="field-label">CLE On Duty</span><input type="text" placeholder="Name" id="cle_duty"></div>
+        <div class="field highlight-yellow"><span class="field-label yellow">Jetty OPS Person 1</span><input type="text" placeholder="Name" id="jetty_ops1"></div>
+        <div class="field highlight-yellow"><span class="field-label yellow">Jetty OPS Person 2</span><input type="text" placeholder="Name" id="jetty_ops2"></div>
+      </div>
+
+      <div class="grid-row grid-8">
+        <div class="field field-check span-4">
+          <span class="field-label cyan">Has Auto-boarding been achieved at -45 to departure?</span>
+          <div class="toggle-wrap">
+            <button class="toggle-btn yes" onclick="toggleBtn(this, 'autoboard')">YES</button>
+            <button class="toggle-btn no" onclick="toggleBtn(this, 'autoboard')">NO</button>
+          </div>
+        </div>
+        <div class="field field-check span-4">
+          <span class="field-label cyan">Security Checks Started</span>
+          <input type="time" id="security_checks" style="text-align:right">
+        </div>
+      </div>
+
+      <div class="grid-row grid-8">
+        <div class="field span-3">
+          <span class="field-label">How many minutes Ground Time Saved (GTS)?</span>
+          <input type="number" placeholder="0 min" id="gts">
+        </div>
+        <div class="field field-check span-5">
+          <span class="field-label red">Reason for a New OFP?</span>
+          <input type="text" placeholder="Enter reason if applicable" id="ofp_reason">
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="field" style="min-height:auto;">
+        <span class="field-label gold">DE-ICING REQD?</span>
+        <div class="toggle-wrap" style="margin-top:4px">
+          <button class="toggle-btn yes" onclick="toggleBtn(this,'deicing')">YES</button>
+          <button class="toggle-btn no" onclick="toggleBtn(this,'deicing')">NO</button>
+        </div>
+      </div>
+      <div class="field" style="min-height:auto;">
+        <span class="field-label gold">AIR START REQD?</span>
+        <div class="toggle-wrap" style="margin-top:4px">
+          <button class="toggle-btn yes" onclick="toggleBtn(this,'airstart')">YES</button>
+          <button class="toggle-btn no" onclick="toggleBtn(this,'airstart')">NO</button>
+        </div>
+      </div>
+      <div class="field" style="min-height:auto;">
+        <span class="field-label gold">MOBILE GPU USED?</span>
+        <div class="toggle-wrap" style="margin-top:4px">
+          <button class="toggle-btn yes" onclick="toggleBtn(this,'gpu')">YES</button>
+          <button class="toggle-btn no" onclick="toggleBtn(this,'gpu')">NO</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 4 -->
+  <div class="section-header">
+    <span class="section-tag">04 — Baggage &amp; Delay Info</span>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="grid-main">
+    <div>
+      <div class="grid-row" style="grid-template-columns: 120px 1fr 1fr 1fr; gap:2px; margin-bottom:2px;">
+        <div class="bag-label-cell">Baggage</div>
+        <div class="field">
+          <span class="field-label cyan">Flight/Delay Info (SI)</span>
+          <input type="text" placeholder="Details" id="si_info">
+        </div>
+        <div class="field highlight-red">
+          <span class="field-label red">Bag OFLD Started</span>
+          <input type="time" id="bag_ofld_start">
+        </div>
+        <div class="field highlight-red">
+          <span class="field-label red">Bag OFLD Completed</span>
+          <input type="time" id="bag_ofld_end">
+        </div>
+      </div>
+
+      <div id="baggage-rows">
+        <div class="grid-row" style="grid-template-columns:120px 1fr 1fr 1fr;gap:2px;margin-bottom:2px;">
+          <div class="bag-label-cell red-text">Local</div>
+          <div class="field"><span class="field-label">Count</span><input type="number" placeholder="0" id="bag_local_count"></div>
+          <div class="field"><span class="field-label">Arrival NIL</span><input type="text" placeholder="NIL or details" id="bag_local_arr"></div>
+          <div class="field"><span class="field-label">Notes</span><input type="text" placeholder="—" id="bag_local_notes"></div>
+        </div>
+
+        <div class="grid-row" style="grid-template-columns:120px 1fr 1fr 1fr;gap:2px;margin-bottom:2px;">
+          <div class="bag-label-cell red-text">Transfer</div>
+          <div class="field"><span class="field-label">Count</span><input type="number" placeholder="0" id="bag_transfer_count"></div>
+          <div class="field"><span class="field-label">Details</span><input type="text" placeholder="—" id="bag_transfer_arr"></div>
+          <div class="field"><span class="field-label">Notes</span><input type="text" placeholder="—" id="bag_transfer_notes"></div>
+        </div>
+
+        <div class="grid-row" style="grid-template-columns:120px 1fr 1fr 1fr;gap:2px;margin-bottom:2px;">
+          <div class="bag-label-cell red-text">Rush</div>
+          <div class="field"><span class="field-label">Count</span><input type="number" placeholder="0" id="bag_rush_count"></div>
+          <div class="field"><span class="field-label">Details</span><input type="text" placeholder="—" id="bag_rush_arr"></div>
+          <div class="field"><span class="field-label">Notes</span><input type="text" placeholder="—" id="bag_rush_notes"></div>
+        </div>
+
+        <div class="grid-row" style="grid-template-columns:120px 1fr 1fr 1fr;gap:2px;margin-bottom:2px;">
+          <div class="bag-label-cell red-text">Gate Bags</div>
+          <div class="field"><span class="field-label">Count</span><input type="number" placeholder="0" id="bag_gate_count"></div>
+          <div class="field"><span class="field-label">Details</span><input type="text" placeholder="—" id="bag_gate_arr"></div>
+          <div class="field"><span class="field-label">Notes</span><input type="text" placeholder="—" id="bag_gate_notes"></div>
+        </div>
+
+        <div class="grid-row" style="grid-template-columns:120px 1fr 1fr 1fr;gap:2px;margin-bottom:2px;">
+          <div class="bag-label-cell red-text">Crew</div>
+          <div class="field"><span class="field-label">Count</span><input type="number" placeholder="0" id="bag_crew_count"></div>
+          <div class="field"><span class="field-label">Details</span><input type="text" placeholder="—" id="bag_crew_arr"></div>
+          <div class="field"><span class="field-label">Notes</span><input type="text" placeholder="—" id="bag_crew_notes"></div>
+        </div>
+
+        <div class="grid-row" style="grid-template-columns:120px 1fr 1fr 1fr;gap:2px;margin-bottom:2px;">
+          <div class="bag-label-cell" style="color:var(--accent-cyan);">TOTAL</div>
+          <div class="field"><span class="field-label">Total Count</span><input type="number" placeholder="0" id="bag_total" readonly style="color:var(--accent-cyan)"></div>
+          <div class="field span-2"><span class="field-label">Departure SI Details</span><input type="text" placeholder="Departure details" id="bag_dep_si"></div>
+        </div>
+
+        <div class="grid-row" style="grid-template-columns:120px 1fr;gap:2px;margin-bottom:2px;">
+          <div class="bag-label-cell" style="color:var(--ek-red);background:rgba(212,33,43,0.1);border-color:rgba(212,33,43,0.3);">MISSING</div>
+          <div class="field highlight-red"><span class="field-label red">Missing Bag Details</span><input type="text" placeholder="Tag numbers / details" id="bag_missing"></div>
+        </div>
+
+        <div class="grid-row" style="grid-template-columns:120px 1fr 1fr;gap:2px;margin-bottom:2px;">
+          <div class="bag-label-cell">EK</div>
+          <div class="field"><span class="field-label">EK Bags</span><input type="text" placeholder="Count / details" id="bag_ek"></div>
+          <div class="field"><span class="field-label">OA Bags</span><input type="text" placeholder="Count / details" id="bag_oa"></div>
+        </div>
+      </div>
+
+      <div class="grid-row grid-2" style="margin-top:4px">
+        <div class="field tall">
+          <span class="field-label cyan">T2T Details</span>
+          <textarea placeholder="Enter T2T details..." id="t2t_details"></textarea>
+        </div>
+        <div class="field tall">
+          <span class="field-label">Baggage Notes</span>
+          <textarea placeholder="Enter baggage notes..." id="bag_notes"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div></div>
+  </div>
+
+  <!-- SECTION 5 -->
+  <div class="section-header">
+    <span class="section-tag">05 — Post Departure Checklist</span>
+    <div class="section-line"></div>
+  </div>
+
+  <table class="post-dep-table">
+    <tr>
+      <td><label><input type="checkbox" id="chk_email_fdocs">Email F/DOCS</label></td>
+      <td><label><input type="checkbox" id="chk_email_loadplan">Email Loadplan</label></td>
+      <td><label><input type="checkbox" id="chk_email_fhr">Email FHR to EK</label></td>
+      <td>
+        <div class="field" style="min-height:auto;background:transparent;border:none;padding:2px;">
+          <span class="field-label cyan">Flight Checklist</span>
+        </div>
+      </td>
+      <td><label><input type="checkbox" id="chk_flt_ff">Flt FF – Advise CDC</label></td>
+      <td><label><input type="checkbox" id="chk_rush_bags">Rush Bags</label></td>
+    </tr>
+    <tr>
+      <td><label><input type="checkbox" id="chk_aaa">AAA Form</label></td>
+      <td><label><input type="checkbox" id="chk_print_lc">Print LC History</label></td>
+      <td><label><input type="checkbox" id="chk_print_ldm">Print LDM/CPM</label></td>
+      <td><label><input type="checkbox" id="chk_email_notoc">Email NOTOC</label></td>
+      <td><label><input type="checkbox" id="chk_crew_count">Crew Count</label></td>
+      <td><label><input type="checkbox" id="chk_courier">Courier</label></td>
+      <td><label><input type="checkbox" id="chk_brs25">BRS – 25STD</label></td>
+    </tr>
+    <tr>
+      <td><label><input type="checkbox" id="chk_mvt">MVT</label></td>
+      <td><label><input type="checkbox" id="chk_secure_clean">Secure Clean Form</label></td>
+      <td><label><input type="checkbox" id="chk_crew_sec">Crew Security Form</label></td>
+      <td></td>
+      <td><label><input type="checkbox" id="chk_flt_fz">Flt FZ</label></td>
+      <td><label><input type="checkbox" id="chk_brs40">BRS – 40STD</label></td>
+      <td><label><input type="checkbox" id="chk_acldd">A/C Ldd as LP</label></td>
+    </tr>
+  </table>
+
+  <!-- ACTIONS -->
+  <div class="actions">
+    <button class="btn btn-ghost" onclick="clearForm()">Clear All</button>
+    <button class="btn btn-ghost" onclick="window.print()">Print UI</button>
+    <button class="btn btn-secondary" onclick="openCalibrate()">Calibrate PDF</button>
+    <button id="btnExportPdf" class="btn btn-primary" onclick="exportPdf()">Export PDF</button>
+
+    <button class="btn btn-ghost" onclick="saveForm()">Save Draft</button>
+    <button class="btn btn-ghost" onclick="submitForm()">Submit Record</button>
+  </div>
+
+</div>
+
+<!-- CALIBRATION MODAL -->
+<div id="calModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:99999;">
+  <div style="position:absolute;inset:20px;background:#111;border:1px solid #333;border-radius:8px;overflow:hidden;">
+    <div style="display:flex;gap:10px;align-items:center;padding:10px;border-bottom:1px solid #333;">
+      <div style="color:#fff;font-family:monospace;font-size:13px;">
+        Click on each field box → enter the field ID → copy all generated lines
+      </div>
+      <div style="margin-left:auto;display:flex;gap:10px;">
+        <button class="btn btn-ghost" onclick="copyCalText()">Copy All</button>
+        <button class="btn btn-ghost" onclick="clearCal()">Clear</button>
+        <button class="btn btn-ghost" onclick="closeCalibrate()">Close</button>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 360px; height:calc(100% - 52px);">
+      <div id="calScroll" style="position:relative;overflow:auto;background:#1a1a1a;">
+        <img id="calImg" src="form.jpg" alt="Form background" style="display:block;max-width:none;cursor:crosshair;">
+        <div id="calDot" style="display:none;position:absolute;width:12px;height:12px;border:2px solid #0ff;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;box-shadow:0 0 8px #0ff;"></div>
+      </div>
+      <div style="border-left:1px solid #333;padding:10px;color:#ddd;font-family:monospace;font-size:11px;overflow:auto;background:#0a0a0a;">
+        <div style="margin-bottom:8px;color:#0ff;font-weight:bold;">Last Click:</div>
+        <div id="calLast" style="color:#fff;margin-bottom:12px;">—</div>
+
+        <hr style="border:none;border-top:1px solid #444;margin:10px 0;">
+
+        <div style="margin-bottom:8px;color:#0ff;font-weight:bold;">Generated putPx() Lines:</div>
+        <textarea id="calOut" style="width:100%;height:calc(100% - 180px);background:#0b0f14;color:#0f0;border:1px solid #333;border-radius:4px;padding:8px;font-family:monospace;font-size:11px;"></textarea>
+        <div style="margin-top:8px;color:#888;font-size:10px;">
+          💡 Tip: Click each field once, enter its ID (flight, date, regn...), then paste all lines into exportPdf()
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/pdf-lib/dist/pdf-lib.min.js"></script>
+
+<script>
+  // ========================================
+  // FIX FOR 90° JPG EXIF ROTATION ISSUE
+  // ========================================
+  let FORM_IMG_BYTES = null;
+  let FORM_IMG_W = 0;
+  let FORM_IMG_H = 0;
+  let FORM_READY = null;
+
+  async function initFormImage() {
+    const resp = await fetch('form.jpg', { cache: 'no-store' });
+    if (!resp.ok) throw new Error('Cannot load form.jpg. Keep it next to index.html.');
+    const blob = await resp.blob();
+
+    const url = URL.createObjectURL(blob);
+    const img = new Image();
+    img.src = url;
+
+    await new Promise((resolve, reject) => {
+      img.onload = resolve;
+      img.onerror = reject;
+    });
+
+    const canvas = document.createElement('canvas');
+    canvas.width = img.naturalWidth;
+    canvas.height = img.naturalHeight;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(img, 0, 0);
+
+    const jpgBlob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.7));
+    FORM_IMG_BYTES = await jpgBlob.arrayBuffer();
+    FORM_IMG_W = canvas.width;
+    FORM_IMG_H = canvas.height;
+
+    const calImg = document.getElementById('calImg');
+    if (calImg) calImg.src = canvas.toDataURL('image/png', 0.7);
+
+    URL.revokeObjectURL(url);
+  }
+
+  // ========================================
+  // SINGLE DOMContentLoaded — everything initialises here
+  // ========================================
+  window.addEventListener('DOMContentLoaded', () => {
+    const exportBtn = document.getElementById('btnExportPdf');
+    if (exportBtn) {
+      exportBtn.disabled = true;
+      exportBtn.style.opacity = '0.6';
+      exportBtn.style.cursor = 'not-allowed';
+    }
+
+    FORM_READY = initFormImage()
+      .then(() => {
+        if (exportBtn) {
+          exportBtn.disabled = false;
+          exportBtn.style.opacity = '1';
+          exportBtn.style.cursor = 'pointer';
+        }
+      })
+      .catch(err => {
+        console.warn('form.jpg not found — PDF export will be unavailable.', err.message);
+        // Don't alert; the form still works for save/submit without the image
+      });
+
+    // Wire up bag total auto-calc
+    const bagFields = ['bag_local_count','bag_transfer_count','bag_rush_count','bag_gate_count','bag_crew_count'];
+    bagFields.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('input', calcTotal);
+    });
+
+    // Restore any previously saved draft
+    loadForm();
+  });
+
+  // ========================================
+  // UI FUNCTIONS
+  // ========================================
+  function toggleBtn(el, group) {
+    const parent = el.closest('.toggle-wrap') || el.parentElement;
+    parent.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  function formatDate(dateStr) {
+    if (!dateStr) return '';
+    const months = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+    const [y, m, d] = dateStr.split('-');
+    return `${d}${months[parseInt(m, 10) - 1]}${y}`;
+  }
+
+  function calcTotal() {
+    const bagFields = ['bag_local_count','bag_transfer_count','bag_rush_count','bag_gate_count','bag_crew_count'];
+    let total = 0;
+    bagFields.forEach(id => {
+      const v = parseInt(document.getElementById(id)?.value) || 0;
+      total += v;
+    });
+    const t = document.getElementById('bag_total');
+    if (t) t.value = total || '';
+  }
+
+  function collectData() {
+    const data = {};
+    document.querySelectorAll('input[id], textarea[id], select[id]').forEach(el => {
+      if (el.type === 'checkbox') data[el.id] = el.checked;
+      else data[el.id] = el.value;
+    });
+    const groups = ['autoboard','deicing','airstart','gpu'];
+    groups.forEach(g => {
+      const active = document.querySelector(`.toggle-btn.active[onclick*="'${g}'"]`);
+      if (active) data['toggle_' + g] = active.textContent.trim();
+    });
+    return data;
+  }
+
+  function saveForm() {
+    try {
+      const data = collectData();
+      localStorage.setItem('ek_flight_ops_form', JSON.stringify(data));
+      showToast('Draft saved ✓', 'green');
+    } catch (err) {
+      showToast('Save failed: ' + err.message, 'red');
+    }
+  }
+
+  function loadForm() {
+    try {
+      const saved = localStorage.getItem('ek_flight_ops_form');
+      if (!saved) return;
+      const data = JSON.parse(saved);
+      Object.entries(data).forEach(([id, value]) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (el.type === 'checkbox') el.checked = value;
+        else el.value = value;
+      });
+
+      ['autoboard','deicing','airstart','gpu'].forEach(g => {
+        const val = data['toggle_' + g];
+        if (!val) return;
+        document.querySelectorAll(`.toggle-btn[onclick*="'${g}'"]`).forEach(btn => {
+          btn.classList.toggle('active', btn.textContent.trim() === val);
+        });
+      });
+
+      calcTotal();
+    } catch (err) {
+      console.warn('Could not restore saved form:', err.message);
+    }
+  }
+
+  function clearForm() {
+    if (!confirm('Clear all form data?')) return;
+    document.querySelectorAll('input[id], textarea[id], select[id]').forEach(el => {
+      if (el.type === 'checkbox') el.checked = false;
+      else if (!el.readOnly) el.value = '';
+    });
+    document.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+    calcTotal();
+    showToast('Form cleared', 'red');
+  }
+
+  function submitForm() {
+    const data = collectData();
+    const missing = [];
+    if (!data.flight) missing.push('Flight No.');
+    if (!data.date) missing.push('Date');
+    if (!data.dep_flight && !data.arr_flight) missing.push('Dep or Arr Flight');
+
+    if (missing.length) {
+      showToast('Please fill required fields: ' + missing.join(', '), 'red');
+      return;
+    }
+    saveForm();
+    showToast('Record submitted successfully ✓', 'green');
+    console.log('Form data:', data);
+  }
+
+  function showToast(msg, color) {
+    const existing = document.getElementById('toast');
+    if (existing) existing.remove();
+
+    const toast = document.createElement('div');
+    toast.id = 'toast';
+    toast.style.cssText = `
+      position:fixed;bottom:28px;right:28px;z-index:9999;
+      background:var(--bg-card);
+      border:1px solid ${color === 'green' ? 'var(--accent-green)' : 'var(--ek-red)'};
+      color:${color === 'green' ? 'var(--accent-green)' : 'var(--ek-red)'};
+      font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:600;letter-spacing:1.5px;
+      padding:12px 22px;border-radius:4px;
+      box-shadow:0 4px 24px rgba(0,0,0,0.5);
+      animation:slideIn 0.3s ease;
+    `;
+    toast.textContent = msg;
+
+    const style = document.createElement('style');
+    style.textContent = `@keyframes slideIn { from { opacity:0; transform:translateX(20px); } to { opacity:1; transform:translateX(0); } }`;
+    document.head.appendChild(style);
+    document.body.appendChild(toast);
+    setTimeout(() => toast.remove(), 3000);
+  }
+
+  // ========================================
+  // CALIBRATION MODAL
+  // ========================================
+  function openCalibrate() {
+    const modal = document.getElementById('calModal');
+    modal.style.display = 'block';
+
+    const img = document.getElementById('calImg');
+    if (img.complete) attachCalClick();
+    else img.onload = () => attachCalClick();
+  }
+
+  function closeCalibrate() {
+    document.getElementById('calModal').style.display = 'none';
+  }
+
+  function clearCal() {
+    document.getElementById('calOut').value = '';
+    document.getElementById('calLast').textContent = '—';
+    document.getElementById('calDot').style.display = 'none';
+  }
+
+  function attachCalClick() {
+    const img = document.getElementById('calImg');
+    const dot = document.getElementById('calDot');
+    const last = document.getElementById('calLast');
+    const out = document.getElementById('calOut');
+    const scroller = document.getElementById('calScroll');
+
+    img.onclick = (ev) => {
+      const rect = img.getBoundingClientRect();
+      const scrollX = scroller.scrollLeft;
+      const scrollY = scroller.scrollTop;
+
+      const clickX = ev.clientX - rect.left;
+      const clickY = ev.clientY - rect.top;
+
+      const scaleX = img.naturalWidth / rect.width;
+      const scaleY = img.naturalHeight / rect.height;
+
+      const px = Math.round((clickX + scrollX) * scaleX);
+      const py = Math.round((clickY + scrollY) * scaleY);
+
+      dot.style.display = 'block';
+      dot.style.left = (clickX + scrollX) + 'px';
+      dot.style.top  = (clickY + scrollY) + 'px';
+
+      last.textContent = `Image Pixels: X=${px}, Y=${py}  (Top-Left origin)`;
+
+      const fieldId = prompt('Enter the field ID (e.g., flight, date, regn, sta, etc.):');
+      if (!fieldId) return;
+
+      out.value += `putPx(v('${fieldId}'), ${px}, ${py});\n`;
+    };
+  }
+
+  async function copyCalText() {
+    const out = document.getElementById('calOut');
+    try {
+      await navigator.clipboard.writeText(out.value);
+      showToast('Copied to clipboard ✓', 'green');
+    } catch {
+      out.select();
+      document.execCommand('copy');
+      showToast('Copied to clipboard ✓', 'green');
+    }
+  }
+
+  // ========================================
+  // PDF EXPORT (LANDSCAPE)
+  // ========================================
+  async function exportPdf() {
+    try {
+      if (FORM_READY) await FORM_READY;
+
+      if (!FORM_IMG_BYTES) throw new Error('form.jpg could not be loaded — PDF background unavailable. Place form.jpg next to index.html and reload.');
+
+      const { PDFDocument, StandardFonts, rgb, PageSizes } = PDFLib;
+
+      const pdfDoc = await PDFDocument.create();
+
+      // A4 Landscape
+      const page = pdfDoc.addPage([PageSizes.A4[1], PageSizes.A4[0]]);
+      const pageW = page.getSize().width;
+      const pageH = page.getSize().height;
+
+      // Embed normalized JPG (no EXIF orientation issues)
+      const bg = await pdfDoc.embedJpg(FORM_IMG_BYTES);
+
+      const font = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
+      const fontSize = 10;
+      const color = rgb(0, 0, 0);
+
+      const v = (id) => (document.getElementById(id)?.value || '').trim();
+
+      const imgW = bg.width;
+      const imgH = bg.height;
+
+      const scale = Math.min(pageW / imgW, pageH / imgH);
+      const drawW = imgW * scale;
+      const drawH = imgH * scale;
+
+      const offsetX = (pageW - drawW) / 2;
+      const offsetY = (pageH - drawH) / 2;
+
+      page.drawImage(bg, {
+        x: offsetX,
+        y: offsetY,
+        width: drawW,
+        height: drawH
+      });
+
+      const baselineLift = (size) => size * 0.25;
+
+      const putPx = (text, px, py, size = fontSize) => {
+        if (!text) return;
+        const x = offsetX + (px * scale);
+        const y = offsetY + ((imgH - py) * scale) + baselineLift(size);
+        page.drawText(String(text).toUpperCase(), { x, y, size, font, color });
+      };
+
+      // ========================================
+      // FIELD MAPPING — paste calibrated lines here
+      // ========================================
+      putPx(v('flight'),           550,  665);
+      putPx(formatDate(v('date')), 995,  665);
+      putPx(v('regn'),            1650,  665);
+      putPx(v('ac_type'),         2350,  665);
+      putPx(v('crew'),            2900,  665);
+      putPx(v('stand'),           3550,  665);
+      putPx(v('jetty'),           4120,  665);
+      putPx(v('tco_cdc'),         4750,  665);
+      putPx(v('tco'),             5950,  665);
+      // --------------------------
+      putPx(v('arr_flight'),       550, 1000);
+      putPx(v('sta'),             1200, 1000);
+      putPx(v('eta'),             1800, 1000);
+      putPx(v('ata'),             2050, 1000);
+      putPx(v('arr_pax'),         2900, 1000);
+      putPx(v('arr_bags'),        3250, 1000);   // FIX: was missing closing )
+      putPx(v('arr_cargo'),       4020, 1000);
+      putPx(v('arr_sph'),         4750, 1000);
+      putPx(v('ek_rep'),          5950, 1000);
+      // ========================================
+
+      const pdfBytes = await pdfDoc.save();
+      const blob = new Blob([pdfBytes], { type: 'application/pdf' });
+      const url = URL.createObjectURL(blob);
+
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${(v('flight') || 'EK_FORM')}_${(v('date') || '')}`.replace(/[:/\\]/g, '-') + '.pdf';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('PDF exported successfully ✓', 'green');
+    } catch (err) {
+      console.error('PDF Export Error:', err);
+      showToast(err.message || 'PDF export failed', 'red');
+      alert('PDF Export Error:\n\n' + (err.message || 'Unknown error'));
+    }
+  }
+</script>
+
+</body>
+</html>
